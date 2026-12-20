@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoxelCraft — Minecraft in WebGL2</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Underwater / Damage Screen Vignette -->
+  <div id="screen-overlay"></div>
+
+  <!-- In-Game HUD -->
+  <div id="hud" class="hidden">
+    <div id="crosshair">+</div>
+
+    <!-- F3 Debug Info -->
+    <div id="debug-overlay" class="hidden"></div>
+
+    <!-- Floating Action / Pickup Toast -->
+    <div id="toast" class="hidden"></div>
+
+    <!-- Bottom HUD Bar -->
+    <div id="hud-bottom">
+      <div id="status-bars">
+        <div id="hearts-bar" class="stat-row"></div>
+        <div id="right-bars">
+          <div id="oxygen-bar" class="stat-row hidden"></div>
+          <div id="hunger-bar" class="stat-row"></div>
+        </div>
+      </div>
+      <div id="item-label"></div>
+      <div id="hotbar"></div>
+    </div>
+  </div>
+
+  <!-- Inventory & Crafting Modal -->
+  <div id="inventory-modal" class="modal hidden">
+    <div class="mc-panel inventory-panel">
+      <div class="inv-header">
+        <span id="inv-title">Inventory &amp; Crafting</span>
+        <button id="btn-close-inv" class="mc-btn small-btn">X</button>
+      </div>
+      <div class="inv-body">
+        <div class="inv-left">
+          <div class="crafting-section">
+            <div class="section-label" id="craft-label">Crafting (2x2)</div>
+            <div class="crafting-area">
+              <div id="craft-grid" class="craft-grid grid-2x2"></div>
+              <div class="craft-arrow">&#10132;</div>
+              <div id="craft-output" class="slot craft-result-slot"></div>
+            </div>
+          </div>
+
+          <div class="section-label">Inventory</div>
+          <div id="inv-main-grid" class="inv-grid"></div>
+
+          <div class="section-label">Hotbar</div>
+          <div id="inv-hotbar-grid" class="inv-grid"></div>
+        </div>
+
+        <div class="inv-right">
+          <div class="section-label" id="recipe-book-label">Recipe Book (Click to Craft)</div>
+          <div id="recipe-book" class="recipe-book"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Start / Pause Menu -->
+  <div id="menu-modal" class="modal">
+    <div class="mc-panel menu-panel">
+      <div class="game-logo">
+        <h1>VOXELCRAFT</h1>
+        <p class="subtitle">WebGL2 Sandbox Edition</p>
+      </div>
+
+      <div id="menu-buttons" class="menu-buttons">
+        <button id="btn-play" class="mc-btn primary">Play World</button>
+        <button id="btn-mode" class="mc-btn">Mode: Survival</button>
+        <div class="setting-row">
+          <label for="render-dist">Render Distance: <span id="render-dist-val">5</span> chunks</label>
+          <input id="render-dist" type="range" min="3" max="8" value="5" />
+        </div>
+        <div class="setting-row">
+          <label for="seed-input">World Seed:</label>
+          <input id="seed-input" type="text" placeholder="Random or number" />
+        </div>
+        <div class="btn-pair">
+          <button id="btn-new-world" class="mc-btn">New World</button>
+          <button id="btn-save-world" class="mc-btn">Save Now</button>
+        </div>
+      </div>
+
+      <div class="controls-guide">
+        <h3>Controls</h3>
+        <div class="controls-grid">
+          <span><b>WASD</b> Move</span>
+          <span><b>Space</b> Jump / Swim / Fly</span>
+          <span><b>Shift</b> Sneak (Edge Safe)</span>
+          <span><b>Ctrl</b> Sprint</span>
+          <span><b>Left Click</b> Mine / Break</span>
+          <span><b>Right Click</b> Place / Use</span>
+          <span><b>1-9 / Scroll</b> Hotbar</span>
+          <span><b>E</b> Inventory &amp; Crafting</span>
+          <span><b>F</b> Toggle Fly</span>
+          <span><b>M</b> Toggle Survival/Creative</span>
+          <span><b>F3</b> Debug Info</span>
+          <span><b>Esc</b> Pause Menu</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="held-cursor" class="hidden"></div>
+
+  <script src="js/math.js"></script>
+  <script src="js/blocks.js"></script>
+  <script src="js/textures.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

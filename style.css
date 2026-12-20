@@ -1,0 +1,513 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #10141d;
+  font-family: 'Courier New', Consolas, monospace;
+  color: #f0f0f0;
+}
+
+#game-canvas {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+}
+
+.hidden {
+  display: none !important;
+}
+
+#screen-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  transition: background-color 0.15s ease;
+}
+
+#screen-overlay.underwater {
+  background: rgba(20, 75, 165, 0.42);
+}
+
+#screen-overlay.hurt {
+  box-shadow: inset 0 0 90px rgba(220, 20, 20, 0.75);
+}
+
+/* HUD */
+#hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+#crosshair {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 24px;
+  font-weight: bold;
+  color: rgba(255, 255, 255, 0.88);
+  text-shadow: 0 0 2px #000, 1px 1px 0 #000;
+  line-height: 1;
+}
+
+#debug-overlay {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  background: rgba(0, 0, 0, 0.55);
+  padding: 8px 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  white-space: pre;
+}
+
+#toast {
+  position: fixed;
+  top: 18%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 15, 20, 0.8);
+  border: 2px solid #555;
+  padding: 6px 14px;
+  font-size: 14px;
+  color: #ffe875;
+}
+
+#hud-bottom {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+#status-bars {
+  width: 414px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 2px;
+}
+
+#right-bars {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.stat-row {
+  display: flex;
+  gap: 2px;
+}
+
+.stat-icon {
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.heart-full { color: #e62222; }
+.heart-half { color: #ff7a7a; }
+.heart-empty { color: #3a1a1a; }
+
+.food-full { color: #d6853c; }
+.food-empty { color: #3d2817; }
+
+.bubble-full { color: #48c9ff; }
+.bubble-empty { color: #2a3c4d; }
+
+#item-label {
+  height: 18px;
+  font-size: 14px;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 1px 1px 0 #000;
+}
+
+#hotbar {
+  display: flex;
+  gap: 4px;
+  background: rgba(20, 20, 24, 0.78);
+  padding: 4px;
+  border: 2px solid #2b2b30;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+}
+
+.slot {
+  width: 42px;
+  height: 42px;
+  background: #8b8b8b;
+  border-top: 2px solid #373737;
+  border-left: 2px solid #373737;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.slot:hover {
+  background: #a4a4a4;
+}
+
+.hotbar-slot {
+  width: 42px;
+  height: 42px;
+  background: rgba(58, 58, 64, 0.85);
+  border: 2px solid #6b6b74;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hotbar-slot.active {
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.55);
+  background: rgba(90, 90, 100, 0.92);
+}
+
+.slot-icon {
+  width: 30px;
+  height: 30px;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.slot-count {
+  position: absolute;
+  right: 2px;
+  bottom: 1px;
+  font-size: 12px;
+  font-weight: bold;
+  color: #ffffff;
+  text-shadow: 1px 1px 0 #000, -1px -1px 0 #000;
+  pointer-events: none;
+}
+
+.slot-key {
+  position: absolute;
+  left: 2px;
+  top: 1px;
+  font-size: 9px;
+  color: rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+}
+
+/* Modals */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 14, 20, 0.68);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+}
+
+.mc-panel {
+  background: #c6c6c6;
+  color: #222;
+  border-top: 4px solid #ffffff;
+  border-left: 4px solid #ffffff;
+  border-right: 4px solid #555555;
+  border-bottom: 4px solid #555555;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.75);
+  padding: 18px;
+}
+
+.menu-panel {
+  width: 520px;
+  max-width: 94vw;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.game-logo {
+  text-align: center;
+  background: #2f3b2c;
+  padding: 16px 12px;
+  border: 3px solid #1c2419;
+  box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.5);
+}
+
+.game-logo h1 {
+  font-size: 34px;
+  letter-spacing: 3px;
+  color: #7ee25c;
+  text-shadow: 3px 3px 0 #1b3812;
+}
+
+.game-logo .subtitle {
+  font-size: 12px;
+  color: #cde3c5;
+  margin-top: 4px;
+}
+
+.menu-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.btn-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.mc-btn {
+  background: #7d7d7d;
+  color: #fff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: bold;
+  padding: 10px 14px;
+  border-top: 3px solid #b5b5b5;
+  border-left: 3px solid #b5b5b5;
+  border-right: 3px solid #3c3c3c;
+  border-bottom: 3px solid #3c3c3c;
+  text-shadow: 1px 1px 0 #222;
+  cursor: pointer;
+}
+
+.mc-btn:hover {
+  background: #8e9b89;
+}
+
+.mc-btn:active {
+  border-top: 3px solid #3c3c3c;
+  border-left: 3px solid #3c3c3c;
+  border-right: 3px solid #b5b5b5;
+  border-bottom: 3px solid #b5b5b5;
+}
+
+.mc-btn.primary {
+  background: #4e8c3d;
+  border-top-color: #7ac465;
+  border-left-color: #7ac465;
+  border-right-color: #294f1e;
+  border-bottom-color: #294f1e;
+}
+
+.mc-btn.primary:hover {
+  background: #5ca448;
+}
+
+.small-btn {
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.setting-row input[type="text"] {
+  flex: 1;
+  max-width: 240px;
+  padding: 6px 8px;
+  font-family: inherit;
+  background: #1e1e1e;
+  color: #fff;
+  border: 2px solid #555;
+}
+
+.controls-guide {
+  background: #b0b0b0;
+  border: 2px solid #757575;
+  padding: 10px 12px;
+}
+
+.controls-guide h3 {
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.controls-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 12px;
+  font-size: 12px;
+}
+
+/* Inventory Panel */
+.inventory-panel {
+  width: 720px;
+  max-width: 96vw;
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.inv-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  font-weight: bold;
+  font-size: 16px;
+}
+
+.inv-body {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.inv-left {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.inv-right {
+  flex: 1;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.section-label {
+  font-size: 12px;
+  font-weight: bold;
+  color: #3a3a3a;
+}
+
+.crafting-area {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.craft-grid {
+  display: grid;
+  gap: 3px;
+}
+
+.grid-2x2 {
+  grid-template-columns: repeat(2, 42px);
+}
+
+.grid-3x3 {
+  grid-template-columns: repeat(3, 42px);
+}
+
+.craft-arrow {
+  font-size: 26px;
+  color: #444;
+}
+
+.craft-result-slot {
+  width: 48px;
+  height: 48px;
+}
+
+.inv-grid {
+  display: grid;
+  grid-template-columns: repeat(9, 42px);
+  gap: 3px;
+}
+
+.recipe-book {
+  background: #a4a4a4;
+  border: 2px solid #555;
+  padding: 6px;
+  height: 300px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.recipe-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px;
+  background: #bdbdbd;
+  border: 2px solid #777;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.recipe-item:hover {
+  background: #d2e4cb;
+  border-color: #4e8c3d;
+}
+
+.recipe-item.unavailable {
+  opacity: 0.55;
+}
+
+.recipe-item img {
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+}
+
+.recipe-info {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.recipe-title {
+  font-weight: bold;
+}
+
+.recipe-reqs {
+  font-size: 10px;
+  color: #333;
+}
+
+#held-cursor {
+  position: fixed;
+  pointer-events: none;
+  z-index: 50;
+  transform: translate(-50%, -50%);
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#held-cursor img {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
+#held-cursor .slot-count {
+  right: 0;
+  bottom: 0;
+}
